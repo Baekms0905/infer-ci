@@ -202,6 +202,8 @@ F1          : 0.909 [0.732, 1.000]
 
 For `0`/`1` labels, `f1` returns the binary F1 score of class `1`. For multi-class labels it returns micro-F1 by default; pass `average='macro'` to `f1_score()` to weight every class equally.
 
+The binary F1 interval is calculated with the delta method, so `method='wilson'` does not apply to it. This example therefore also prints `UserWarning: method='wilson' is ignored for binary F1 ...`. To use bootstrap for F1 instead, pass a bootstrap method such as `method='bootstrap_bca'`.
+
 !!! note "infer-ci 0.2.1 from PyPI"
     In 0.2.1 from PyPI, `f1` uses micro averaging for all labels, so this example prints `F1 : 0.900 [0.714, 1.086]` (micro-F1 equals accuracy for single-label data), and Takahashi F1 intervals can have an upper bound above `1.0`. Pass `average='binary'` to `f1_score()` there to get the binary F1 score.
 
@@ -254,7 +256,7 @@ print(report.to_string())
 4    macro      0.830   0.889     0.830  (0.671, 0.988)  (0.786, 0.992)  (0.656, 1.0)       20
 ```
 
-Each class is evaluated one-vs-rest. Precision and recall CIs use the Wilson interval; F1 and the `micro`/`macro` rows use the Takahashi method. Upper bounds are capped at `1.0` (in 0.2.1 from PyPI they can be above `1.0`).
+Each class is evaluated one-vs-rest. Precision and recall CIs use the Wilson interval; Per-class F1 uses the binary F1 interval (delta method), and the `micro`/`macro` rows use the Takahashi method. Upper bounds are capped at `1.0` (in 0.2.1 from PyPI they can be above `1.0`).
 
 ## Available Metrics
 
@@ -282,7 +284,7 @@ detection: ['map', 'map50', 'precision', 'recall']
 - `specificity` - True Negative Rate (binary only)
 - `npv` - Negative Predictive Value (binary only)
 - `fpr` - False Positive Rate (binary only)
-- `f1` - F1 score, Takahashi method; binary F1 for `0`/`1` labels, micro-F1 for multi-class labels by default
+- `f1` - F1 score; binary F1 for `0`/`1` labels (delta-method interval), micro-F1 for multi-class labels (Takahashi method) by default
 - `precision_takahashi`, `recall_takahashi` - Precision and recall with the Takahashi method (binary and multi-class)
 - `auc` - ROC AUC. `evaluate(metric='auc')` currently raises an error with every method, so call `roc_auc_score(y_true, y_score)` directly instead. It takes predicted scores or probabilities, not labels, and uses the DeLong method by default.
 - `jaccard` - Jaccard index (intersection over union) of the positive class (binary only)
@@ -349,7 +351,7 @@ detection: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
 - `bootstrap_basic` - Basic
 
 !!! note
-    - For `f1`, any analytical method name gives the same Takahashi interval; it does not use the Wilson or other formulas listed above.
+    - For `f1`, analytical method names are not used. With `0`/`1` labels, the interval uses the delta method and a `UserWarning` says the method is ignored; with multi-class labels, every analytical method name gives the same Takahashi interval. Bootstrap methods work for both.
     - In 0.2.1 from PyPI, the same applies to `precision_takahashi` and `recall_takahashi`, and they raise an error with bootstrap methods in `evaluate()`.
     - `jackknife` and `takahashi` are not accepted as `method` for classification in `evaluate()`.
 
@@ -412,7 +414,7 @@ Recall      : 1.000 [0.832, 1.000]
 F1          : 1.000 [1.000, 1.000]
 ```
 
-The model classifies all 45 test samples correctly. Even so, the Wilson intervals show that with 45 samples the true accuracy could be as low as about 0.92. The F1 interval has zero width because the Takahashi method cannot show uncertainty when there are no errors.
+The model classifies all 45 test samples correctly. Even so, the Wilson intervals show that with 45 samples the true accuracy could be as low as about 0.92. The F1 interval has zero width because its delta-method interval cannot show uncertainty when there are no errors. This example also prints the `UserWarning` for `method='wilson'` with F1 (see [Evaluating Multiple Metrics](#1-evaluating-multiple-metrics)).
 
 ## Next Steps
 
