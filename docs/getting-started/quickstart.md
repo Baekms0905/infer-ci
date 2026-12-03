@@ -365,17 +365,6 @@ for metric in ['accuracy', 'precision', 'recall', 'f1']:
 - [MetricEvaluator API](../api-docs/MetricEvaluator.md)
 - [API Reference](../api-docs/index.md)
 
-## Common Parameters
-
-`MetricEvaluator.evaluate()` and the metric functions accept these parameters (see [Main options](#main-options) for details):
-
-- `method` - CI calculation method. `evaluate()` uses `'bootstrap_bca'` by default. Metric functions called directly have their own defaults; for example, `accuracy_score()` uses `'wilson'` and `mae()` uses `'bootstrap_bca'`.
-- `confidence_level` - Confidence level (default: 0.95)
-- `n_resamples` - Number of bootstrap resamples (default: 9999, bootstrap methods only)
-- `random_state` - Random seed for bootstrap methods (default: None)
-- `compute_ci` - Whether to compute CI (default: True)
-- `plot` - Generate visualization (default: False, bootstrap only)
-
 ## Tips
 
 1. **Wilson method** is recommended for binary classification metrics
@@ -383,6 +372,7 @@ for metric in ['accuracy', 'precision', 'recall', 'f1']:
 3. Use `random_state` for reproducible results
 4. The default `n_resamples=9999` gives stable CIs; use a smaller value (e.g., 2000) for faster runs
 5. Use `plot=True` with bootstrap methods to visualize the distribution
+6. If every prediction is correct, bootstrap methods cannot show any uncertainty: `bootstrap_percentile` returns a zero-width CI such as `[1.000, 1.000]`, and `bootstrap_bca` returns `nan` bounds with a SciPy `DegenerateDataWarning`. Use an analytical method such as `wilson` in that case.
 
 ## Getting Help
 
