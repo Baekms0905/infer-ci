@@ -267,42 +267,51 @@ Each class is evaluated one-vs-rest. Precision and recall CIs use the Wilson int
 
 ## Available Metrics
 
-### Classification Metrics
-
 ```python
 from infer_ci import MetricEvaluator
 
 evaluator = MetricEvaluator()
-print(evaluator.get_available_metrics('classification'))
+
+for task in ['classification', 'regression', 'detection']:
+    print(f"{task}: {evaluator.get_available_metrics(task)}")
 ```
 
-- `accuracy` - Overall accuracy
-- `precision` - Positive Predictive Value
-- `recall` - True Positive Rate
-- `f1` - F1 Score
-- `specificity` - True Negative Rate
-- `npv` - Negative Predictive Value
-- `fpr` - False Positive Rate
-- `auc` - ROC AUC Score
+**Output:**
+```
+classification: ['accuracy', 'precision', 'recall', 'specificity', 'npv', 'fpr', 'f1', 'precision_takahashi', 'recall_takahashi', 'auc']
+regression: ['mae', 'mse', 'rmse', 'r2', 'mape', 'iou', 'med_abs_err', 'mean_bia_dev', 'huber_loss', 'exp_var_score', 'sym_mean_abs_per_error', 'rmse_log', 'adjusted_r2_score']
+detection: ['map', 'map50', 'precision', 'recall']
+```
+
+### Classification Metrics
+
+- `accuracy` - Share of correct predictions (binary and multi-class)
+- `precision` - Positive Predictive Value (binary only)
+- `recall` - True Positive Rate / sensitivity (binary only)
+- `specificity` - True Negative Rate (binary only)
+- `npv` - Negative Predictive Value (binary only)
+- `fpr` - False Positive Rate (binary only)
+- `f1` - F1 score, Takahashi method; `average='micro'` by default (binary and multi-class)
+- `precision_takahashi`, `recall_takahashi` - Precision and recall with the Takahashi method (binary and multi-class)
+- `auc` - ROC AUC. In infer-ci 0.2.1, `evaluate(metric='auc')` raises an error with every method, so call `roc_auc_score(y_true, y_score)` directly instead. It takes predicted scores or probabilities, not labels, and uses the DeLong method by default.
 
 ### Regression Metrics
-
-```python
-print(evaluator.get_available_metrics('regression'))
-```
 
 - `mae` - Mean Absolute Error
 - `mse` - Mean Squared Error
 - `rmse` - Root Mean Squared Error
-- `r2` - R² Score
+- `r2` - R² score
 - `mape` - Mean Absolute Percentage Error
 - `iou` - Intersection over Union
+- `med_abs_err` - Median Absolute Error
+- `mean_bia_dev` - Mean Bias Deviation
+- `huber_loss` - Huber loss (pass `delta=...`)
+- `exp_var_score` - Explained Variance Score
+- `sym_mean_abs_per_error` - Symmetric Mean Absolute Percentage Error
+- `rmse_log` - Root Mean Squared Logarithmic Error
+- `adjusted_r2_score` - Adjusted R² (requires `num_features=...`)
 
 ### Detection Metrics
-
-```python
-print(evaluator.get_available_metrics('detection'))
-```
 
 - `map` - mean Average Precision @0.5:0.95
 - `map50` - mean Average Precision @0.5
@@ -311,37 +320,52 @@ print(evaluator.get_available_metrics('detection'))
 
 ## Available CI Methods
 
-### For Classification
-
 ```python
-print(evaluator.get_available_methods('classification'))
+from infer_ci import MetricEvaluator
+
+evaluator = MetricEvaluator()
+
+for task in ['classification', 'regression', 'detection']:
+    print(f"{task}: {evaluator.get_available_methods(task)}")
 ```
 
-**Analytical methods:**
-- `wilson` - Wilson score (recommended)
-- `normal` - Normal approximation
-- `agresti_coull` - Agresti-Coull interval
-- `beta` - Clopper-Pearson
-- `jeffreys` - Jeffreys interval
+**Output:**
+```
+classification: ['wilson', 'normal', 'agresti_coull', 'beta', 'jeffreys', 'binom_test', 'bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
+regression: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic', 'jackknife']
+detection: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
+```
 
-**Bootstrap methods:**
-- `bootstrap_bca` - BCa (recommended)
+### For Classification
+
+**Analytical methods** (same result every run):
+
+- `wilson` - Wilson score interval (recommended for proportions such as accuracy, precision and recall)
+- `normal` - Normal approximation (Wald)
+- `agresti_coull` - Agresti-Coull interval
+- `beta` - Clopper-Pearson (exact) interval
+- `jeffreys` - Jeffreys interval
+- `binom_test` - Interval based on the binomial test
+
+**Bootstrap methods** (resample the data; set `random_state` to reproduce):
+
+- `bootstrap_bca` - Bias-corrected and accelerated (default of `evaluate()`)
 - `bootstrap_percentile` - Percentile
 - `bootstrap_basic` - Basic
 
-**Other:**
-- `jackknife` - Jackknife resampling
-- `takahashi` - For F1/precision/recall (multi-class)
+!!! note
+    - For `f1`, `precision_takahashi` and `recall_takahashi`, any analytical method name gives the same Takahashi interval. These metrics do not use the Wilson or other formulas listed above.
+    - In infer-ci 0.2.1, `precision_takahashi` and `recall_takahashi` raise an error with bootstrap methods in `evaluate()`. Use an analytical method name for them.
+    - `jackknife` and `takahashi` are not accepted as `method` for classification in `evaluate()`.
 
 ### For Regression
 
-```python
-print(evaluator.get_available_methods('regression'))
-```
-
 - `bootstrap_bca` - Bootstrap BCa (default)
 - `bootstrap_percentile` - Bootstrap percentile
-- `jackknife` - Jackknife resampling
+- `bootstrap_basic` - Bootstrap basic
+- `jackknife` - Jackknife resampling (same result every run)
+
+All 13 regression metrics work with all four methods.
 
 ## Real-World Example
 
