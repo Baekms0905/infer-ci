@@ -20,9 +20,11 @@ Python 버전을 확인합니다.
 python --version
 ```
 
-[NOTE] macOS 등 일부 환경에서는 `python` 대신 `python3` 명령을 사용합니다. 3.10부터 3.13 사이의 버전이 출력되는 명령을 사용하고, 아래 단계에서도 같은 명령을 사용하세요.
+!!! note
+    macOS 등 일부 환경에서는 `python` 대신 `python3` 명령을 사용합니다. 3.10부터 3.13 사이의 버전이 출력되는 명령을 사용하고, 아래 단계에서도 같은 명령을 사용하세요.
 
-[NOTE] 최신 macOS에서는 Python 3.11 이상을 사용하세요. Python 3.10에서 쓸 수 있는 최신 SciPy(1.15.3)는 이 환경에서 `scipy.sparse.linalg`의 `ImportError`로 불러오지 못하므로, `import infer_ci`도 실패합니다.
+!!! note
+    최신 macOS에서는 Python 3.11 이상을 사용하세요. Python 3.10에서 쓸 수 있는 최신 SciPy(1.15.3)는 이 환경에서 `scipy.sparse.linalg`의 `ImportError`로 불러오지 못하므로, `import infer_ci`도 실패합니다.
 
 ## 1. 🧪 가상환경 만들기와 활성화
 
@@ -47,12 +49,13 @@ source .venv/bin/activate
 
 가상환경이 활성화되면 터미널 프롬프트 앞에 `(.venv)`가 표시됩니다. 새 터미널을 열 때마다 다시 활성화해야 합니다. 가상환경을 종료하려면 `deactivate`를 실행합니다.
 
-[TIP] **conda 사용자:** 프롬프트에 `(base)`가 표시되면 conda의 base 환경에 있는 상태입니다. base 환경에는 설치하지 않는 것이 좋습니다. 위 방법으로 가상환경을 만들거나, 다음과 같이 전용 conda 환경을 만드세요.
+!!! tip
+    **conda 사용자:** 프롬프트에 `(base)`가 표시되면 conda의 base 환경에 있는 상태입니다. base 환경에는 설치하지 않는 것이 좋습니다. 위 방법으로 가상환경을 만들거나, 다음과 같이 전용 conda 환경을 만드세요.
 
-```sh
-conda create -n infer-ci python=3.13
-conda activate infer-ci
-```
+    ```sh
+    conda create -n infer-ci python=3.13
+    conda activate infer-ci
+    ```
 
 ## 2. 📦 패키지 설치 (일반 사용자)
 
@@ -76,7 +79,8 @@ python -c "import infer_ci; print(infer_ci.__version__)"
 
 설치가 정상적으로 완료되면 설치된 버전(예: `0.2.1`)이 출력됩니다. 패키지 이름은 `infer-ci`(하이픈)이지만, Python에서 불러올 때는 `infer_ci`(밑줄)를 사용합니다.
 
-[NOTE] 처음 불러올 때 Matplotlib이 글꼴 캐시를 만드느라 몇 초 걸릴 수 있습니다. 이 과정은 한 번만 진행됩니다.
+!!! note
+    처음 불러올 때 Matplotlib이 글꼴 캐시를 만드느라 몇 초 걸릴 수 있습니다. 이 과정은 한 번만 진행됩니다.
 
 다음으로 [빠른 시작](quickstart.ko.md)을 따라 해 보세요.
 
@@ -121,7 +125,10 @@ git clone git@github.com:humblebeeai/infer-ci.git && \
 
 ### 2. 📦 소스 코드로 설치
 
-[NOTE] 아래 명령은 저장소 최상위 디렉터리(`pyproject.toml`이 있는 디렉터리)에서 실행합니다. 다음 중 한 가지 방법을 선택하세요 **[A ~ D]**.
+!!! note
+    아래 명령은 저장소 최상위 디렉터리(`pyproject.toml`이 있는 디렉터리)에서 실행합니다.
+
+다음 중 한 가지 방법을 선택하세요 **[A ~ D]**.
 
 **방법 A.** **개발 환경**용으로 설치합니다(편집 가능 모드, 테스트·빌드·문서 의존성 포함).
 
