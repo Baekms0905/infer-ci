@@ -197,25 +197,13 @@ for metric in metrics:
 Accuracy    : 0.900 [0.596, 0.982]
 Precision   : 1.000 [0.566, 1.000]
 Recall      : 0.833 [0.436, 0.970]
-F1          : 0.900 [0.714, 1.086]
+F1          : 0.909 [0.732, 1.000]
 ```
 
-!!! note
-    With `evaluate()`, the `f1` metric uses `average='micro'` by default. For single-label data, micro-F1 is equal to accuracy, which is why both are `0.900` here. For the usual binary F1 of the positive class, call `f1_score()` with `average='binary'`:
+For `0`/`1` labels, `f1` returns the binary F1 score of class `1`. For multi-class labels it returns micro-F1 by default; pass `average='macro'` to `f1_score()` to weight every class equally.
 
-    ```python
-    from infer_ci import f1_score
-
-    f1, ci = f1_score(y_true, y_pred, average='binary')
-    print(f"F1 (binary): {f1:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
-    ```
-
-    ```
-    F1 (binary): 0.909 [0.685, 1.134]
-    ```
-
-!!! note "Upper bounds above 1.0"
-    In infer-ci 0.2.1 from PyPI, F1 intervals from the Takahashi method can have an upper bound above `1.0` (for example `1.086`), although F1 itself cannot exceed 1. The development version on GitHub caps these bounds at `1.0`, so it prints `[0.714, 1.000]` and `[0.732, 1.000]` here.
+!!! note "infer-ci 0.2.1 from PyPI"
+    In 0.2.1 from PyPI, `f1` uses micro averaging for all labels, so this example prints `F1 : 0.900 [0.714, 1.086]` (micro-F1 equals accuracy for single-label data), and Takahashi F1 intervals can have an upper bound above `1.0`. Pass `average='binary'` to `f1_score()` there to get the binary F1 score.
 
 ### 2. Comparing CI Methods
 
