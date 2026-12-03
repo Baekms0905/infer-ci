@@ -19,9 +19,11 @@ Check your Python version:
 python --version
 ```
 
-[NOTE] On some systems (for example macOS), the command is `python3` instead of `python`. Use whichever prints a version from 3.10 to 3.13, and use the same command in the steps below.
+!!! note
+    On some systems (for example macOS), the command is `python3` instead of `python`. Use whichever prints a version from 3.10 to 3.13, and use the same command in the steps below.
 
-[NOTE] On recent macOS versions, use Python 3.11 or newer. The newest SciPy for Python 3.10 (1.15.3) fails to import there with an `ImportError` from `scipy.sparse.linalg`, so `import infer_ci` fails too.
+!!! note
+    On recent macOS versions, use Python 3.11 or newer. The newest SciPy for Python 3.10 (1.15.3) fails to import there with an `ImportError` from `scipy.sparse.linalg`, so `import infer_ci` fails too.
 
 ## 1. 🧪 Create and activate a virtual environment
 
@@ -46,12 +48,13 @@ source .venv/bin/activate
 
 When the environment is active, your terminal prompt starts with `(.venv)`. Activate it again each time you open a new terminal. To leave the environment, run `deactivate`.
 
-[TIP] **Conda users:** if your prompt shows `(base)`, you are in the conda base environment. Avoid installing into `base`. Either create the virtual environment above, or create a dedicated conda environment:
+!!! tip
+    **Conda users:** if your prompt shows `(base)`, you are in the conda base environment. Avoid installing into `base`. Either create the virtual environment above, or create a dedicated conda environment:
 
-```sh
-conda create -n infer-ci python=3.13
-conda activate infer-ci
-```
+    ```sh
+    conda create -n infer-ci python=3.13
+    conda activate infer-ci
+    ```
 
 ## 2. 📦 Install the package (users)
 
@@ -75,7 +78,8 @@ python -c "import infer_ci; print(infer_ci.__version__)"
 
 If the installation succeeded, this prints the installed version (for example `0.2.1`). The package is installed as `infer-ci`, but it is imported in Python as `infer_ci` (with an underscore).
 
-[NOTE] The first import can take a few seconds while Matplotlib builds its font cache. This happens only once.
+!!! note
+    The first import can take a few seconds while Matplotlib builds its font cache. This happens only once.
 
 Next, try the [Quick Start](quickstart.md).
 
@@ -120,7 +124,10 @@ git clone git@github.com:humblebeeai/infer-ci.git && \
 
 ### 2. 📦 Install from the source code
 
-[NOTE] Run these commands from the repository root (the directory that contains `pyproject.toml`). Choose one of the following methods **[A ~ D]**:
+!!! note
+    Run these commands from the repository root (the directory that contains `pyproject.toml`).
+
+Choose one of the following methods **[A ~ D]**:
 
 **OPTION A.** Install for the **DEVELOPMENT** environment (editable mode with test, build and docs dependencies):
 
