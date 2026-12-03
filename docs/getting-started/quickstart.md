@@ -154,9 +154,17 @@ print(f"Accuracy: {acc:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
 y_true = np.array([3.0, -0.5, 2.0, 7.0])
 y_pred = np.array([2.5, 0.0, 2.0, 8.0])
 
-mae_val, ci = mae(y_true, y_pred)
+mae_val, ci = mae(y_true, y_pred, random_state=42)
 print(f"MAE: {mae_val:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
 ```
+
+**Output:**
+```
+Accuracy: 0.800 [0.376, 0.964]
+MAE: 0.500 [0.125, 0.875]
+```
+
+`accuracy_score()` uses the Wilson interval by default, and `mae()` uses bootstrap BCa, so `random_state=42` is set to make the MAE interval reproducible.
 
 ## Common Workflows
 
