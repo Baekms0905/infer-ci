@@ -197,7 +197,7 @@ for metric in metrics:
 Accuracy    : 0.900 [0.596, 0.982]
 Precision   : 1.000 [0.566, 1.000]
 Recall      : 0.833 [0.436, 0.970]
-F1          : 0.900 [0.714, 1.000]
+F1          : 0.900 [0.714, 1.086]
 ```
 
 !!! note
@@ -211,8 +211,11 @@ F1          : 0.900 [0.714, 1.000]
     ```
 
     ```
-    F1 (binary): 0.909 [0.732, 1.000]
+    F1 (binary): 0.909 [0.685, 1.134]
     ```
+
+!!! note "Upper bounds above 1.0"
+    In infer-ci 0.2.1 from PyPI, F1 intervals from the Takahashi method can have an upper bound above `1.0` (for example `1.086`), although F1 itself cannot exceed 1. The development version on GitHub caps these bounds at `1.0`, so it prints `[0.714, 1.000]` and `[0.732, 1.000]` here.
 
 ### 2. Comparing CI Methods
 
@@ -255,15 +258,15 @@ print(report.to_string())
 
 **Output:**
 ```
-     Class  Precision  Recall  F1-Score    Precision CI       Recall CI   F1-Score CI  Support
-0  Class 0      0.600   1.000     0.750  (0.231, 0.882)    (0.439, 1.0)  (0.415, 1.0)        3
-1  Class 1      0.889   1.000     0.941   (0.565, 0.98)    (0.676, 1.0)  (0.826, 1.0)        8
-2  Class 2      1.000   0.667     0.800     (0.61, 1.0)  (0.354, 0.879)  (0.578, 1.0)        9
-3    micro      0.850   0.850     0.850    (0.694, 1.0)    (0.694, 1.0)  (0.694, 1.0)       20
-4    macro      0.830   0.889     0.830  (0.671, 0.988)  (0.786, 0.992)  (0.656, 1.0)       20
+     Class  Precision  Recall  F1-Score    Precision CI       Recall CI     F1-Score CI  Support
+0  Class 0      0.600   1.000     0.750  (0.231, 0.882)    (0.439, 1.0)  (0.408, 1.092)        3
+1  Class 1      0.889   1.000     0.941   (0.565, 0.98)    (0.676, 1.0)  (0.796, 1.086)        8
+2  Class 2      1.000   0.667     0.800     (0.61, 1.0)  (0.354, 0.879)  (0.562, 1.038)        9
+3    micro      0.850   0.850     0.850  (0.694, 1.006)  (0.694, 1.006)  (0.694, 1.006)       20
+4    macro      0.830   0.889     0.830  (0.702, 0.958)  (0.775, 1.002)  (0.548, 1.113)       20
 ```
 
-Each class is evaluated one-vs-rest. Precision and recall CIs use the Wilson interval; F1 and the `micro`/`macro` rows use the Takahashi method. Upper bounds are capped at `1.0`.
+Each class is evaluated one-vs-rest. Precision and recall CIs use the Wilson interval; F1 and the `micro`/`macro` rows use the Takahashi method, so their upper bounds can be above `1.0` in 0.2.1 (see the note in [Evaluating Multiple Metrics](#1-evaluating-multiple-metrics)).
 
 ## Available Metrics
 
@@ -279,7 +282,7 @@ for task in ['classification', 'regression', 'detection']:
 **Output:**
 ```
 classification: ['accuracy', 'precision', 'recall', 'specificity', 'npv', 'fpr', 'f1', 'precision_takahashi', 'recall_takahashi', 'auc']
-regression: ['mae', 'mse', 'rmse', 'r2', 'mape', 'iou', 'med_abs_err', 'mean_bia_dev', 'huber_loss', 'exp_var_score', 'sym_mean_abs_per_error', 'rmse_log', 'adjusted_r2_score']
+regression: ['mae', 'mse', 'rmse', 'r2', 'mape', 'iou']
 detection: ['map', 'map50', 'precision', 'recall']
 ```
 
@@ -303,13 +306,8 @@ detection: ['map', 'map50', 'precision', 'recall']
 - `r2` - R² score
 - `mape` - Mean Absolute Percentage Error
 - `iou` - Intersection over Union
-- `med_abs_err` - Median Absolute Error
-- `mean_bia_dev` - Mean Bias Deviation
-- `huber_loss` - Huber loss (pass `delta=...`)
-- `exp_var_score` - Explained Variance Score
-- `sym_mean_abs_per_error` - Symmetric Mean Absolute Percentage Error
-- `rmse_log` - Root Mean Squared Logarithmic Error
-- `adjusted_r2_score` - Adjusted R² (requires `num_features=...`)
+
+The development version on GitHub (`pip install git+https://github.com/humblebeeai/infer-ci.git`) adds seven more regression metrics that are not in 0.2.1 from PyPI: `med_abs_err` (Median Absolute Error), `mean_bia_dev` (Mean Bias Deviation), `huber_loss` (pass `delta=...`), `exp_var_score` (Explained Variance Score), `sym_mean_abs_per_error` (Symmetric MAPE), `rmse_log` (Root Mean Squared Logarithmic Error) and `adjusted_r2_score` (requires `num_features=...`).
 
 ### Detection Metrics
 
@@ -365,7 +363,7 @@ detection: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
 - `bootstrap_basic` - Bootstrap basic
 - `jackknife` - Jackknife resampling (same result every run)
 
-All 13 regression metrics work with all four methods.
+All regression metrics work with all four methods.
 
 ## Real-World Example
 
