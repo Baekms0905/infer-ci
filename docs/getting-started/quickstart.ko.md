@@ -235,7 +235,7 @@ bootstrap_bca  : [0.600, 1.000] (width: 0.400)
 
 같은 데이터라도 방법마다 신뢰구간이 다릅니다. 표본이 15개뿐이라 구간이 넓습니다(약 0.3~0.4). `n_resamples`와 `random_state`는 `bootstrap_bca`에서만 사용하며, 분석적 방법은 이 값을 무시합니다.
 
-### 3. 다중 클래스 분류
+### 3. 다중 클래스 분류 {#3-multi-class-classification}
 
 ```python
 from infer_ci import classification_report_with_ci
@@ -244,18 +244,21 @@ import numpy as np
 y_true = [0, 1, 2, 2, 2, 1, 1, 1, 0, 2, 2, 1, 0, 2, 2, 1, 2, 2, 1, 1]
 y_pred = [0, 1, 0, 0, 2, 1, 1, 1, 0, 2, 2, 1, 0, 1, 2, 1, 2, 2, 1, 1]
 
-classification_report_with_ci(y_true, y_pred)
+report = classification_report_with_ci(y_true, y_pred)  # returns a pandas DataFrame
+print(report.to_string())
 ```
 
 **출력:**
 ```
-     Class  Precision  Recall  F1-Score    Precision CI       Recall CI     F1-Score CI  Support
-0  Class 0      0.600   1.000     0.750  (0.231, 0.882)    (0.439, 1.0)  (0.408, 1.092)        3
-1  Class 1      0.889   1.000     0.941   (0.565, 0.98)    (0.676, 1.0)  (0.796, 1.086)        8
-2  Class 2      1.000   0.667     0.800     (0.61, 1.0)  (0.354, 0.879)  (0.562, 1.038)        9
-3    micro      0.850   0.850     0.850  (0.694, 1.006)  (0.694, 1.006)  (0.694, 1.006)       20
-4    macro      0.830   0.889     0.830  (0.702, 0.958)  (0.775, 1.002)  (0.548, 1.113)       20
+     Class  Precision  Recall  F1-Score    Precision CI       Recall CI   F1-Score CI  Support
+0  Class 0      0.600   1.000     0.750  (0.231, 0.882)    (0.439, 1.0)  (0.415, 1.0)        3
+1  Class 1      0.889   1.000     0.941   (0.565, 0.98)    (0.676, 1.0)  (0.826, 1.0)        8
+2  Class 2      1.000   0.667     0.800     (0.61, 1.0)  (0.354, 0.879)  (0.578, 1.0)        9
+3    micro      0.850   0.850     0.850    (0.694, 1.0)    (0.694, 1.0)  (0.694, 1.0)       20
+4    macro      0.830   0.889     0.830  (0.671, 0.988)  (0.786, 0.992)  (0.656, 1.0)       20
 ```
+
+클래스마다 일대다(one-vs-rest) 방식으로 평가합니다. 정밀도와 재현율의 신뢰구간은 Wilson 구간을, F1과 `micro`/`macro` 행은 Takahashi 방법을 사용합니다. 상한은 `1.0`을 넘지 않도록 잘립니다(PyPI의 0.2.1에서는 `1.0`을 넘을 수 있습니다).
 
 ## 사용 가능한 지표 {#available-metrics}
 
