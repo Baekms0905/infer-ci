@@ -269,8 +269,8 @@ for task in ['classification', 'regression', 'detection']:
 
 **Output:**
 ```
-classification: ['accuracy', 'precision', 'recall', 'specificity', 'npv', 'fpr', 'f1', 'precision_takahashi', 'recall_takahashi', 'auc']
-regression: ['mae', 'mse', 'rmse', 'r2', 'mape', 'iou']
+classification: ['accuracy', 'precision', 'recall', 'specificity', 'npv', 'fpr', 'f1', 'precision_takahashi', 'recall_takahashi', 'auc', 'jaccard']
+regression: ['mae', 'mse', 'rmse', 'r2', 'mape', 'iou', 'med_abs_err', 'mean_bia_dev', 'huber_loss', 'exp_var_score', 'sym_mean_abs_per_error', 'rmse_log', 'adjusted_r2_score']
 detection: ['map', 'map50', 'precision', 'recall']
 ```
 
@@ -282,9 +282,10 @@ detection: ['map', 'map50', 'precision', 'recall']
 - `specificity` - True Negative Rate (binary only)
 - `npv` - Negative Predictive Value (binary only)
 - `fpr` - False Positive Rate (binary only)
-- `f1` - F1 score, Takahashi method; `average='micro'` by default (binary and multi-class)
+- `f1` - F1 score, Takahashi method; binary F1 for `0`/`1` labels, micro-F1 for multi-class labels by default
 - `precision_takahashi`, `recall_takahashi` - Precision and recall with the Takahashi method (binary and multi-class)
-- `auc` - ROC AUC. In infer-ci 0.2.1, `evaluate(metric='auc')` raises an error with every method, so call `roc_auc_score(y_true, y_score)` directly instead. It takes predicted scores or probabilities, not labels, and uses the DeLong method by default.
+- `auc` - ROC AUC. `evaluate(metric='auc')` currently raises an error with every method, so call `roc_auc_score(y_true, y_score)` directly instead. It takes predicted scores or probabilities, not labels, and uses the DeLong method by default.
+- `jaccard` - Jaccard index (intersection over union) of the positive class (binary only)
 
 ### Regression Metrics
 
@@ -295,7 +296,16 @@ detection: ['map', 'map50', 'precision', 'recall']
 - `mape` - Mean Absolute Percentage Error
 - `iou` - Intersection over Union
 
-The development version on GitHub (`pip install git+https://github.com/humblebeeai/infer-ci.git`) adds seven more regression metrics that are not in 0.2.1 from PyPI: `med_abs_err` (Median Absolute Error), `mean_bia_dev` (Mean Bias Deviation), `huber_loss` (pass `delta=...`), `exp_var_score` (Explained Variance Score), `sym_mean_abs_per_error` (Symmetric MAPE), `rmse_log` (Root Mean Squared Logarithmic Error) and `adjusted_r2_score` (requires `num_features=...`).
+- `med_abs_err` - Median Absolute Error
+- `mean_bia_dev` - Mean Bias Deviation
+- `huber_loss` - Huber loss (pass `delta=...`)
+- `exp_var_score` - Explained Variance Score
+- `sym_mean_abs_per_error` - Symmetric Mean Absolute Percentage Error
+- `rmse_log` - Root Mean Squared Logarithmic Error
+- `adjusted_r2_score` - Adjusted R² (requires `num_features=...`)
+
+!!! note "infer-ci 0.2.1 from PyPI"
+    0.2.1 from PyPI has only the first six regression metrics (`mae` to `iou`) and no `jaccard`. Install the development version (`pip install git+https://github.com/humblebeeai/infer-ci.git`) to use the others.
 
 ### Detection Metrics
 
@@ -340,8 +350,8 @@ detection: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
 - `bootstrap_basic` - Basic
 
 !!! note
-    - For `f1`, `precision_takahashi` and `recall_takahashi`, any analytical method name gives the same Takahashi interval. These metrics do not use the Wilson or other formulas listed above.
-    - In infer-ci 0.2.1, `precision_takahashi` and `recall_takahashi` raise an error with bootstrap methods in `evaluate()`. Use an analytical method name for them.
+    - For `f1`, any analytical method name gives the same Takahashi interval; it does not use the Wilson or other formulas listed above.
+    - In 0.2.1 from PyPI, the same applies to `precision_takahashi` and `recall_takahashi`, and they raise an error with bootstrap methods in `evaluate()`.
     - `jackknife` and `takahashi` are not accepted as `method` for classification in `evaluate()`.
 
 ### For Regression
