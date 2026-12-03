@@ -20,33 +20,48 @@ infer-ci supports Python 3.10 to 3.13. For virtual environment setup and other i
 
 | Argument | Description |
 |---|---|
-| `y_true` | Ground-truth values. A 1-D NumPy array or list. For binary classification, use `0`/`1` labels. For regression, use numbers. |
-| `y_pred` | Model predictions, in the same order and with the same length as `y_true`. For classification, use predicted labels (not probabilities). |
+| `y_true` | Ground-truth values, as a 1-D NumPy array or list. For binary classification, use `0`/`1` labels (other labels such as `1`/`2` are rejected by binary-only metrics like `precision`). For regression, use numbers. |
+| `y_pred` | Model predictions, in the same order and with the same length as `y_true`. For classification, use predicted **labels**, not probabilities. |
 | `task` | Type of problem: `'classification'`, `'regression'` or `'detection'`. |
 | `metric` | Metric to compute, for example `'accuracy'` or `'mae'`. See [Available Metrics](#available-metrics). |
+
+!!! warning
+    Passing predicted probabilities (for example `0.8`) as `y_pred` does not raise an error for `accuracy`: each probability is compared with the label as a number, so the result is wrong (often `0.0`). Convert probabilities to labels first, for example `(proba >= 0.5).astype(int)`.
+
+`accuracy` and `f1` also work for multi-class labels (`0`, `1`, `2`, ...). `precision`, `recall`, `specificity`, `npv` and `fpr` work only for binary labels; for multi-class data, see [Multi-Class Classification](#3-multi-class-classification).
 
 ### Main options
 
 | Option | Default | Description |
 |---|---|---|
 | `method` | `'bootstrap_bca'` | How the CI is calculated. Analytical methods such as `'wilson'` give the same result every run. Bootstrap methods (`'bootstrap_*'`) resample the data randomly. See [Available CI Methods](#available-ci-methods). |
-| `confidence_level` | `0.95` | Confidence level of the interval. `0.95` gives a 95% CI. |
-| `n_resamples` | `9999` | Number of bootstrap resamples. Used only by bootstrap methods. |
+| `confidence_level` | `0.95` | Confidence level of the interval. `0.95` gives a 95% CI, `0.90` a 90% CI. |
+| `n_resamples` | `9999` | Number of bootstrap resamples. Used only by bootstrap methods. A smaller value such as `2000` runs faster. |
 | `random_state` | `None` | Random seed for bootstrap methods. Set it (for example `random_state=42`) to reproduce the CI with the same data and library versions. |
-| `compute_ci` | `True` | If `False`, only the metric value is returned. |
+| `compute_ci` | `True` | If `False`, only the metric value is returned and no CI is calculated. |
+| `plot` | `False` | If `True` and a bootstrap method is used, saves a histogram of the bootstrap results as a PNG file in a `results/` folder in the current directory. Ignored by analytical methods and `jackknife`. |
+
+The defaults above are for `MetricEvaluator.evaluate()`. Metric functions called directly (see [Direct Function Calls](#alternative-direct-function-calls)) accept the same options but can have a different default `method`: for example, `accuracy_score()` uses `'wilson'` and `mae()` uses `'bootstrap_bca'`.
 
 ### Return value
 
-For the classification and regression examples below, `compute_ci=True` (the default) returns a tuple:
+For classification and regression, the return value depends on the options:
+
+| Options | Returns |
+|---|---|
+| default (`compute_ci=True`) | `value, (lower, upper)` |
+| `compute_ci=False` | `value` only |
+| `plot=True` with a bootstrap method | `value, (lower, upper), plot_path` |
 
 ```python
 value, (lower, upper) = evaluator.evaluate(...)
 ```
 
-- `value`: the metric computed on your data.
+- `value`: the metric computed on your data (a single number).
 - `(lower, upper)`: the lower and upper bounds of the confidence interval.
+- `plot_path`: the path of the saved histogram, for example `results/mae_bootstrap_bca_20250101_120000.png`.
 
-The examples below unpack the interval as `ci` and read the bounds with `ci[0]` and `ci[1]`. With `compute_ci=False`, only `value` is returned.
+The examples below unpack the interval as `ci` and read the bounds with `ci[0]` and `ci[1]`. For `task='detection'`, the return value is different; see the [Object Detection Guide](../object-detection-metrics-usage.md).
 
 ### Classification Example
 
