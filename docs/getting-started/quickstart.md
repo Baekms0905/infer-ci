@@ -7,10 +7,10 @@ Get up and running with infer-ci in 5 minutes.
 ## Installation
 
 ```bash
-pip install infer-ci
+pip install -U infer-ci
 ```
 
-infer-ci requires Python 3.10 or newer. For virtual environment setup and other installation options, see [Installation](installation.md).
+infer-ci supports Python 3.10 to 3.13. For virtual environment setup and other installation options, see [Installation](installation.md).
 
 ## Your First Evaluation
 
