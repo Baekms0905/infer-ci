@@ -172,7 +172,7 @@ MAE: 0.500 [0.125, 0.875]
 
 ## 자주 쓰는 작업 흐름
 
-### 1. 여러 지표 평가하기
+### 1. 여러 지표 평가하기 {#1-evaluating-multiple-metrics}
 
 ```python
 from infer_ci import MetricEvaluator
@@ -205,6 +205,8 @@ F1          : 0.909 [0.732, 1.000]
 ```
 
 `0`/`1` 레이블에서 `f1`은 클래스 `1`의 이진 F1 점수를 반환합니다. 다중 클래스 레이블에서는 기본적으로 micro-F1을 반환하며, 모든 클래스에 같은 가중치를 주려면 `f1_score()`에 `average='macro'`를 지정하세요.
+
+이진 F1의 신뢰구간은 델타 방법(delta method)으로 계산하므로 `method='wilson'`이 적용되지 않습니다. 그래서 이 예제는 `UserWarning: method='wilson' is ignored for binary F1 ...` 경고도 함께 출력합니다. F1에 Bootstrap을 쓰려면 `method='bootstrap_bca'` 같은 Bootstrap 방법을 지정하세요.
 
 !!! note "PyPI의 infer-ci 0.2.1"
     PyPI의 0.2.1에서는 `f1`이 모든 레이블에 micro 평균을 사용하므로, 이 예제는 `F1 : 0.900 [0.714, 1.086]`을 출력합니다(단일 레이블 데이터에서 micro-F1은 정확도와 같습니다). 또한 Takahashi F1 신뢰구간의 상한이 `1.0`을 넘을 수 있습니다. 0.2.1에서 이진 F1 점수를 얻으려면 `f1_score()`에 `average='binary'`를 지정하세요.
@@ -258,7 +260,7 @@ print(report.to_string())
 4    macro      0.830   0.889     0.830  (0.671, 0.988)  (0.786, 0.992)  (0.656, 1.0)       20
 ```
 
-클래스마다 일대다(one-vs-rest) 방식으로 평가합니다. 정밀도와 재현율의 신뢰구간은 Wilson 구간을, F1과 `micro`/`macro` 행은 Takahashi 방법을 사용합니다. 상한은 `1.0`을 넘지 않도록 잘립니다(PyPI의 0.2.1에서는 `1.0`을 넘을 수 있습니다).
+클래스마다 일대다(one-vs-rest) 방식으로 평가합니다. 정밀도와 재현율의 신뢰구간은 Wilson 구간을, 클래스별 F1은 이진 F1 구간(델타 방법)을, `micro`/`macro` 행은 Takahashi 방법을 사용합니다. 상한은 `1.0`을 넘지 않도록 잘립니다(PyPI의 0.2.1에서는 `1.0`을 넘을 수 있습니다).
 
 ## 사용 가능한 지표 {#available-metrics}
 
@@ -286,7 +288,7 @@ detection: ['map', 'map50', 'precision', 'recall']
 - `specificity` - 특이도(참음성률, True Negative Rate, 이진 전용)
 - `npv` - 음성 예측도(Negative Predictive Value, 이진 전용)
 - `fpr` - 위양성률(False Positive Rate, 이진 전용)
-- `f1` - F1 점수, Takahashi 방법. 기본적으로 `0`/`1` 레이블에서는 이진 F1, 다중 클래스 레이블에서는 micro-F1
+- `f1` - F1 점수. 기본적으로 `0`/`1` 레이블에서는 이진 F1(델타 방법 구간), 다중 클래스 레이블에서는 micro-F1(Takahashi 방법)
 - `precision_takahashi`, `recall_takahashi` - Takahashi 방법으로 계산한 정밀도와 재현율(이진·다중 클래스)
 - `auc` - ROC AUC. 현재 `evaluate(metric='auc')`는 어떤 방법을 써도 오류가 나므로, `roc_auc_score(y_true, y_score)`를 직접 호출하세요. 레이블이 아닌 예측 점수나 확률을 입력받고, 기본적으로 DeLong 방법을 사용합니다.
 - `jaccard` - 양성 클래스의 Jaccard 지수(IoU, 이진 전용)
@@ -353,7 +355,7 @@ detection: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
 - `bootstrap_basic` - 기본(Basic)
 
 !!! note
-    - `f1`은 어떤 분석적 방법 이름을 지정해도 같은 Takahashi 구간을 반환합니다. 위의 Wilson 등 공식을 사용하지 않습니다.
+    - `f1`에는 분석적 방법 이름이 사용되지 않습니다. `0`/`1` 레이블에서는 델타 방법으로 구간을 계산하고 방법이 무시된다는 `UserWarning`이 출력됩니다. 다중 클래스 레이블에서는 어떤 분석적 방법 이름을 지정해도 같은 Takahashi 구간을 반환합니다. Bootstrap 방법은 두 경우 모두 사용할 수 있습니다.
     - PyPI의 0.2.1에서는 `precision_takahashi`와 `recall_takahashi`도 마찬가지이며, `evaluate()`에서 Bootstrap 방법을 지정하면 오류가 납니다.
     - `evaluate()`에서 분류의 `method`로 `jackknife`와 `takahashi`는 사용할 수 없습니다.
 
@@ -416,7 +418,7 @@ Recall      : 1.000 [0.832, 1.000]
 F1          : 1.000 [1.000, 1.000]
 ```
 
-모델이 테스트 표본 45개를 모두 맞혔습니다. 그래도 Wilson 구간을 보면, 표본이 45개일 때 실제 정확도는 약 0.92까지 낮을 수 있습니다. F1 신뢰구간의 폭이 0인 이유는 오류가 하나도 없으면 Takahashi 방법이 불확실성을 나타내지 못하기 때문입니다.
+모델이 테스트 표본 45개를 모두 맞혔습니다. 그래도 Wilson 구간을 보면, 표본이 45개일 때 실제 정확도는 약 0.92까지 낮을 수 있습니다. F1 신뢰구간의 폭이 0인 이유는 오류가 하나도 없으면 델타 방법 구간이 불확실성을 나타내지 못하기 때문입니다. 이 예제도 F1에 `method='wilson'`을 썼기 때문에 `UserWarning`을 출력합니다([여러 지표 평가하기](#1-evaluating-multiple-metrics) 참고).
 
 ## 다음 단계
 
