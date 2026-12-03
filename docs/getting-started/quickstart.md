@@ -249,18 +249,21 @@ import numpy as np
 y_true = [0, 1, 2, 2, 2, 1, 1, 1, 0, 2, 2, 1, 0, 2, 2, 1, 2, 2, 1, 1]
 y_pred = [0, 1, 0, 0, 2, 1, 1, 1, 0, 2, 2, 1, 0, 1, 2, 1, 2, 2, 1, 1]
 
-classification_report_with_ci(y_true, y_pred)
+report = classification_report_with_ci(y_true, y_pred)  # returns a pandas DataFrame
+print(report.to_string())
 ```
 
 **Output:**
 ```
-     Class  Precision  Recall  F1-Score    Precision CI       Recall CI     F1-Score CI  Support
-0  Class 0      0.600   1.000     0.750  (0.231, 0.882)    (0.439, 1.0)  (0.408, 1.092)        3
-1  Class 1      0.889   1.000     0.941   (0.565, 0.98)    (0.676, 1.0)  (0.796, 1.086)        8
-2  Class 2      1.000   0.667     0.800     (0.61, 1.0)  (0.354, 0.879)  (0.562, 1.038)        9
-3    micro      0.850   0.850     0.850  (0.694, 1.006)  (0.694, 1.006)  (0.694, 1.006)       20
-4    macro      0.830   0.889     0.830  (0.702, 0.958)  (0.775, 1.002)  (0.548, 1.113)       20
+     Class  Precision  Recall  F1-Score    Precision CI       Recall CI   F1-Score CI  Support
+0  Class 0      0.600   1.000     0.750  (0.231, 0.882)    (0.439, 1.0)  (0.415, 1.0)        3
+1  Class 1      0.889   1.000     0.941   (0.565, 0.98)    (0.676, 1.0)  (0.826, 1.0)        8
+2  Class 2      1.000   0.667     0.800     (0.61, 1.0)  (0.354, 0.879)  (0.578, 1.0)        9
+3    micro      0.850   0.850     0.850    (0.694, 1.0)    (0.694, 1.0)  (0.694, 1.0)       20
+4    macro      0.830   0.889     0.830  (0.671, 0.988)  (0.786, 0.992)  (0.656, 1.0)       20
 ```
+
+Each class is evaluated one-vs-rest. Precision and recall CIs use the Wilson interval; F1 and the `micro`/`macro` rows use the Takahashi method. Upper bounds are capped at `1.0`.
 
 ## Available Metrics
 
