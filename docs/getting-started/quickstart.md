@@ -437,6 +437,6 @@ The model classifies all 45 test samples correctly. Even so, the Wilson interval
 
 ## Getting Help
 
-- 📖 [Full Documentation](https://infer.humblebee.ai)
-- 💬 [GitHub Discussions](https://github.com/humblebeeai/infer-ci/discussions)
-- 🐛 [Report Issues](https://github.com/humblebeeai/infer-ci/issues)
+- 📖 [Full Documentation](https://humblebeeai.github.io/infer-ci/)
+- 🌐 [Project website and online demo](https://infer.humblebee.ai)
+- 🐛 [Questions and bug reports (GitHub Issues)](https://github.com/humblebeeai/infer-ci/issues)
