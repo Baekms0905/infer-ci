@@ -115,7 +115,7 @@ git clone git@github.com:humblebeeai/infer-ci.git && \
 
 **OPTION C.** Download source code:
 
-1. Download the archived **zip** file from [**releases**](https://github.com/humblebeeai/infer-ci/releases).
+1. On the [**GitHub repository**](https://github.com/humblebeeai/infer-ci) page, click **Code** → **Download ZIP**.
 2. Extract it into the projects directory.
 
 ### 2. 📦 Install from the source code
@@ -143,7 +143,16 @@ pip install -e .
 
 **OPTION C.** Install from **pre-built release** files:
 
-1. Download the **`.whl`** or **`.tar.gz`** file from [**releases**](https://github.com/humblebeeai/infer-ci/releases).
+1. Download the **`.whl`** or **`.tar.gz`** file from the [**PyPI download page**](https://pypi.org/project/infer-ci/#files), or with pip:
+
+    ```sh
+    # Download the wheel (.whl):
+    pip download --no-deps infer-ci==[VERSION]
+
+    # Or download the source archive (.tar.gz):
+    pip download --no-deps --no-binary :all: infer-ci==[VERSION]
+    ```
+
 2. Install with pip:
 
 ```sh
