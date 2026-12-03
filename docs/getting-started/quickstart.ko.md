@@ -221,17 +221,19 @@ y_pred = np.array([0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1])
 methods = ['wilson', 'normal', 'bootstrap_bca']
 
 for method in methods:
-    acc, ci = accuracy_score(y_true, y_pred, method=method, n_resamples=2000)
+    acc, ci = accuracy_score(y_true, y_pred, method=method, n_resamples=2000, random_state=42)
     width = ci[1] - ci[0]
     print(f"{method:15s}: [{ci[0]:.3f}, {ci[1]:.3f}] (width: {width:.3f})")
 ```
 
 **출력:**
 ```
-wilson         : [0.519, 0.938] (width: 0.419)
-normal         : [0.596, 1.004] (width: 0.408)
-bootstrap_bca  : [0.533, 0.933] (width: 0.400)
+wilson         : [0.621, 0.963] (width: 0.341)
+normal         : [0.695, 1.000] (width: 0.305)
+bootstrap_bca  : [0.600, 1.000] (width: 0.400)
 ```
+
+같은 데이터라도 방법마다 신뢰구간이 다릅니다. 표본이 15개뿐이라 구간이 넓습니다(약 0.3~0.4). `n_resamples`와 `random_state`는 `bootstrap_bca`에서만 사용하며, 분석적 방법은 이 값을 무시합니다.
 
 ### 3. 다중 클래스 분류
 
