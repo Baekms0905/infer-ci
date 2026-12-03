@@ -434,7 +434,7 @@ F1          : 1.000 [1.000, 1.000]
 - `n_resamples` - Bootstrap 재표집 횟수(기본값: 9999, Bootstrap 방법 전용)
 - `random_state` - Bootstrap 방법의 난수 시드(기본값: None)
 - `compute_ci` - 신뢰구간 계산 여부(기본값: True)
-- `plot` - 시각화 생성(기본값: False, Bootstrap 전용)
+- `plot` - Bootstrap 결과의 히스토그램을 `results/` 폴더에 저장(기본값: False, Bootstrap 방법 전용)
 
 ## 팁
 
@@ -443,6 +443,7 @@ F1          : 1.000 [1.000, 1.000]
 3. 결과를 재현하려면 `random_state`를 사용하세요.
 4. 기본값 `n_resamples=9999`로 안정적인 신뢰구간을 얻을 수 있습니다. 더 빠르게 실행하려면 작은 값(예: 2000)을 사용하세요.
 5. Bootstrap 방법에서 `plot=True`를 사용하면 분포를 시각화할 수 있습니다.
+6. 모든 예측이 맞으면 Bootstrap 방법은 불확실성을 나타낼 수 없습니다. `bootstrap_percentile`은 `[1.000, 1.000]`처럼 폭이 0인 신뢰구간을, `bootstrap_bca`는 SciPy `DegenerateDataWarning`과 함께 `nan` 경계를 반환합니다. 이 경우에는 `wilson` 같은 분석적 방법을 사용하세요.
 
 ## 도움 받기
 
