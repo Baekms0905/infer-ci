@@ -447,6 +447,6 @@ F1          : 1.000 [1.000, 1.000]
 
 ## 도움 받기
 
-- 📖 [전체 문서](https://infer.humblebee.ai)
-- 💬 [GitHub Discussions](https://github.com/humblebeeai/infer-ci/discussions)
-- 🐛 [이슈 제보](https://github.com/humblebeeai/infer-ci/issues)
+- 📖 [전체 문서](https://humblebeeai.github.io/infer-ci/)
+- 🌐 [프로젝트 웹사이트와 온라인 데모](https://infer.humblebee.ai)
+- 🐛 [질문과 버그 제보(GitHub Issues)](https://github.com/humblebeeai/infer-ci/issues)
