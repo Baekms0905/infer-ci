@@ -409,6 +409,16 @@ for metric in ['accuracy', 'precision', 'recall', 'f1']:
     print(f"{metric.capitalize():12s}: {value:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
 ```
 
+**Output:**
+```
+Accuracy    : 1.000 [0.921, 1.000]
+Precision   : 1.000 [0.832, 1.000]
+Recall      : 1.000 [0.832, 1.000]
+F1          : 1.000 [1.000, 1.000]
+```
+
+The model classifies all 45 test samples correctly. Even so, the Wilson intervals show that with 45 samples the true accuracy could be as low as about 0.92. The F1 interval has zero width because the Takahashi method cannot show uncertainty when there are no errors.
+
 ## Next Steps
 
 - [Examples](examples.md)
