@@ -295,7 +295,6 @@ detection: ['map', 'map50', 'precision', 'recall']
 - `r2` - R² score
 - `mape` - Mean Absolute Percentage Error
 - `iou` - Intersection over Union
-
 - `med_abs_err` - Median Absolute Error
 - `mean_bia_dev` - Mean Bias Deviation
 - `huber_loss` - Huber loss (pass `delta=...`)
