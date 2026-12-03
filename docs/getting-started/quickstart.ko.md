@@ -139,7 +139,7 @@ Bootstrap 방법은 데이터를 무작위로 다시 뽑습니다. `random_state
 
 Bootstrap이 실행되는 동안 `Bootstrap CI (BCA): 100%|...| 2006/2006` 같은 진행 표시줄도 함께 출력됩니다. BCa 방법은 구간을 보정하기 위한 계산을 추가로 수행하므로, 전체 횟수는 `n_resamples + 표본 수 + 1`(여기서는 2000 + 5 + 1)입니다.
 
-## 다른 방법: 함수 직접 호출
+## 다른 방법: 함수 직접 호출 {#alternative-direct-function-calls}
 
 지표 함수를 직접 호출할 수도 있습니다.
 
@@ -158,9 +158,17 @@ print(f"Accuracy: {acc:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
 y_true = np.array([3.0, -0.5, 2.0, 7.0])
 y_pred = np.array([2.5, 0.0, 2.0, 8.0])
 
-mae_val, ci = mae(y_true, y_pred)
+mae_val, ci = mae(y_true, y_pred, random_state=42)
 print(f"MAE: {mae_val:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
 ```
+
+**출력:**
+```
+Accuracy: 0.800 [0.376, 0.964]
+MAE: 0.500 [0.125, 0.875]
+```
+
+`accuracy_score()`의 기본 방법은 Wilson 구간이고 `mae()`의 기본 방법은 Bootstrap BCa이므로, MAE 신뢰구간을 재현할 수 있도록 `random_state=42`를 지정했습니다.
 
 ## 자주 쓰는 작업 흐름
 
