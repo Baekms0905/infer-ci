@@ -116,7 +116,7 @@ git clone git@github.com:humblebeeai/infer-ci.git && \
 
 **방법 C.** 소스 코드를 내려받습니다.
 
-1. [**releases**](https://github.com/humblebeeai/infer-ci/releases)에서 **zip** 압축 파일을 내려받습니다.
+1. [**GitHub 저장소**](https://github.com/humblebeeai/infer-ci) 페이지에서 **Code** → **Download ZIP**을 누릅니다.
 2. 프로젝트 디렉터리에 압축을 풉니다.
 
 ### 2. 📦 소스 코드로 설치
@@ -144,7 +144,16 @@ pip install -e .
 
 **방법 C.** **미리 빌드된 릴리스** 파일로 설치합니다.
 
-1. [**releases**](https://github.com/humblebeeai/infer-ci/releases)에서 **`.whl`** 또는 **`.tar.gz`** 파일을 내려받습니다.
+1. [**PyPI 다운로드 페이지**](https://pypi.org/project/infer-ci/#files)에서 **`.whl`** 또는 **`.tar.gz`** 파일을 내려받거나, pip로 내려받습니다.
+
+    ```sh
+    # Download the wheel (.whl):
+    pip download --no-deps infer-ci==[VERSION]
+
+    # Or download the source archive (.tar.gz):
+    pip download --no-deps --no-binary :all: infer-ci==[VERSION]
+    ```
+
 2. pip로 설치합니다.
 
 ```sh
