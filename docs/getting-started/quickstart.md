@@ -422,6 +422,17 @@ The model classifies all 45 test samples correctly. Even so, the Wilson interval
 - [MetricEvaluator API](../api-docs/MetricEvaluator.md)
 - [API Reference](../api-docs/index.md)
 
+## Common Parameters
+
+`MetricEvaluator.evaluate()` and the metric functions accept these parameters (see [Main options](#main-options) for details):
+
+- `method` - CI calculation method. `evaluate()` uses `'bootstrap_bca'` by default. Metric functions called directly have their own defaults; for example, `accuracy_score()` uses `'wilson'` and `mae()` uses `'bootstrap_bca'`.
+- `confidence_level` - Confidence level (default: 0.95)
+- `n_resamples` - Number of bootstrap resamples (default: 9999, bootstrap methods only)
+- `random_state` - Random seed for bootstrap methods (default: None)
+- `compute_ci` - Whether to compute CI (default: True)
+- `plot` - Save a histogram of the bootstrap results to a `results/` folder (default: False, bootstrap methods only)
+
 ## Tips
 
 1. **Wilson method** is recommended for binary classification metrics
