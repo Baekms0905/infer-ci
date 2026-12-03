@@ -262,29 +262,36 @@ print(report.to_string())
 
 ## 사용 가능한 지표 {#available-metrics}
 
-### 분류 지표
-
 ```python
 from infer_ci import MetricEvaluator
 
 evaluator = MetricEvaluator()
-print(evaluator.get_available_metrics('classification'))
+
+for task in ['classification', 'regression', 'detection']:
+    print(f"{task}: {evaluator.get_available_metrics(task)}")
 ```
 
-- `accuracy` - 정확도
-- `precision` - 정밀도(양성 예측도, Positive Predictive Value)
-- `recall` - 재현율(참양성률, True Positive Rate)
-- `f1` - F1 점수
-- `specificity` - 특이도(참음성률, True Negative Rate)
-- `npv` - 음성 예측도(Negative Predictive Value)
-- `fpr` - 위양성률(False Positive Rate)
-- `auc` - ROC AUC 점수
+**출력:**
+```
+classification: ['accuracy', 'precision', 'recall', 'specificity', 'npv', 'fpr', 'f1', 'precision_takahashi', 'recall_takahashi', 'auc', 'jaccard']
+regression: ['mae', 'mse', 'rmse', 'r2', 'mape', 'iou', 'med_abs_err', 'mean_bia_dev', 'huber_loss', 'exp_var_score', 'sym_mean_abs_per_error', 'rmse_log', 'adjusted_r2_score']
+detection: ['map', 'map50', 'precision', 'recall']
+```
+
+### 분류 지표
+
+- `accuracy` - 정확도: 맞게 예측한 비율(이진·다중 클래스)
+- `precision` - 정밀도(양성 예측도, Positive Predictive Value, 이진 전용)
+- `recall` - 재현율(참양성률, True Positive Rate, 민감도, 이진 전용)
+- `specificity` - 특이도(참음성률, True Negative Rate, 이진 전용)
+- `npv` - 음성 예측도(Negative Predictive Value, 이진 전용)
+- `fpr` - 위양성률(False Positive Rate, 이진 전용)
+- `f1` - F1 점수, Takahashi 방법. 기본적으로 `0`/`1` 레이블에서는 이진 F1, 다중 클래스 레이블에서는 micro-F1
+- `precision_takahashi`, `recall_takahashi` - Takahashi 방법으로 계산한 정밀도와 재현율(이진·다중 클래스)
+- `auc` - ROC AUC. 현재 `evaluate(metric='auc')`는 어떤 방법을 써도 오류가 나므로, `roc_auc_score(y_true, y_score)`를 직접 호출하세요. 레이블이 아닌 예측 점수나 확률을 입력받고, 기본적으로 DeLong 방법을 사용합니다.
+- `jaccard` - 양성 클래스의 Jaccard 지수(IoU, 이진 전용)
 
 ### 회귀 지표
-
-```python
-print(evaluator.get_available_metrics('regression'))
-```
 
 - `mae` - 평균 절대 오차(Mean Absolute Error)
 - `mse` - 평균 제곱 오차(Mean Squared Error)
@@ -292,12 +299,18 @@ print(evaluator.get_available_metrics('regression'))
 - `r2` - 결정계수(R² Score)
 - `mape` - 평균 절대 백분율 오차(Mean Absolute Percentage Error)
 - `iou` - IoU(Intersection over Union)
+- `med_abs_err` - 중앙 절대 오차(Median Absolute Error)
+- `mean_bia_dev` - 평균 편향 편차(Mean Bias Deviation)
+- `huber_loss` - Huber 손실(`delta=...` 지정)
+- `exp_var_score` - 설명 분산 점수(Explained Variance Score)
+- `sym_mean_abs_per_error` - 대칭 평균 절대 백분율 오차(Symmetric MAPE)
+- `rmse_log` - 로그 평균 제곱 오차의 제곱근(Root Mean Squared Logarithmic Error)
+- `adjusted_r2_score` - 조정 결정계수(Adjusted R², `num_features=...` 필요)
+
+!!! note "PyPI의 infer-ci 0.2.1"
+    PyPI의 0.2.1에는 앞의 회귀 지표 6개(`mae`~`iou`)만 있고 `jaccard`는 없습니다. 나머지 지표를 사용하려면 개발 버전을 설치하세요(`pip install git+https://github.com/humblebeeai/infer-ci.git`).
 
 ### 객체 탐지 지표
-
-```python
-print(evaluator.get_available_metrics('detection'))
-```
 
 - `map` - mAP @0.5:0.95(mean Average Precision)
 - `map50` - mAP @0.5
@@ -306,37 +319,52 @@ print(evaluator.get_available_metrics('detection'))
 
 ## 사용 가능한 신뢰구간 방법 {#available-ci-methods}
 
-### 분류
-
 ```python
-print(evaluator.get_available_methods('classification'))
+from infer_ci import MetricEvaluator
+
+evaluator = MetricEvaluator()
+
+for task in ['classification', 'regression', 'detection']:
+    print(f"{task}: {evaluator.get_available_methods(task)}")
 ```
 
-**분석적 방법:**
-- `wilson` - Wilson 점수 구간(권장)
-- `normal` - 정규 근사
-- `agresti_coull` - Agresti-Coull 구간
-- `beta` - Clopper-Pearson 구간
-- `jeffreys` - Jeffreys 구간
+**출력:**
+```
+classification: ['wilson', 'normal', 'agresti_coull', 'beta', 'jeffreys', 'binom_test', 'bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
+regression: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic', 'jackknife']
+detection: ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
+```
 
-**Bootstrap 방법:**
-- `bootstrap_bca` - BCa(권장)
+### 분류
+
+**분석적 방법**(실행할 때마다 같은 결과):
+
+- `wilson` - Wilson 점수 구간(정확도, 정밀도, 재현율 같은 비율에 권장)
+- `normal` - 정규 근사(Wald)
+- `agresti_coull` - Agresti-Coull 구간
+- `beta` - Clopper-Pearson(정확) 구간
+- `jeffreys` - Jeffreys 구간
+- `binom_test` - 이항 검정 기반 구간
+
+**Bootstrap 방법**(데이터를 다시 뽑음, 재현하려면 `random_state` 지정):
+
+- `bootstrap_bca` - BCa(편향 보정 가속, `evaluate()`의 기본값)
 - `bootstrap_percentile` - 백분위수(Percentile)
 - `bootstrap_basic` - 기본(Basic)
 
-**기타:**
-- `jackknife` - Jackknife 재표집
-- `takahashi` - F1/정밀도/재현율용(다중 클래스)
+!!! note
+    - `f1`은 어떤 분석적 방법 이름을 지정해도 같은 Takahashi 구간을 반환합니다. 위의 Wilson 등 공식을 사용하지 않습니다.
+    - PyPI의 0.2.1에서는 `precision_takahashi`와 `recall_takahashi`도 마찬가지이며, `evaluate()`에서 Bootstrap 방법을 지정하면 오류가 납니다.
+    - `evaluate()`에서 분류의 `method`로 `jackknife`와 `takahashi`는 사용할 수 없습니다.
 
 ### 회귀
 
-```python
-print(evaluator.get_available_methods('regression'))
-```
-
 - `bootstrap_bca` - Bootstrap BCa(기본값)
 - `bootstrap_percentile` - Bootstrap 백분위수
-- `jackknife` - Jackknife 재표집
+- `bootstrap_basic` - Bootstrap 기본(Basic)
+- `jackknife` - Jackknife 재표집(실행할 때마다 같은 결과)
+
+모든 회귀 지표에서 네 가지 방법을 모두 사용할 수 있습니다.
 
 ## 실전 예제
 
