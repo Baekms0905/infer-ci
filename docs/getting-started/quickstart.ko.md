@@ -11,10 +11,10 @@ lang: ko
 ## 설치
 
 ```bash
-pip install infer-ci
+pip install -U infer-ci
 ```
 
-infer-ci는 Python 3.10 이상이 필요합니다. 가상환경 설정과 다른 설치 방법은 [설치](installation.ko.md) 문서를 참고하세요.
+infer-ci는 Python 3.10부터 3.13까지 지원합니다. 가상환경 설정과 다른 설치 방법은 [설치](installation.ko.md) 문서를 참고하세요.
 
 ## 첫 번째 평가
 
