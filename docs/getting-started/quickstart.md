@@ -194,11 +194,25 @@ for metric in metrics:
 
 **Output:**
 ```
-Accuracy    : 0.900 [0.597, 0.983]
-Precision   : 0.857 [0.485, 0.981]
-Recall      : 1.000 [0.661, 1.000]
-F1          : 0.923 [0.640, 0.989]
+Accuracy    : 0.900 [0.596, 0.982]
+Precision   : 1.000 [0.566, 1.000]
+Recall      : 0.833 [0.436, 0.970]
+F1          : 0.900 [0.714, 1.000]
 ```
+
+!!! note
+    With `evaluate()`, the `f1` metric uses `average='micro'` by default. For single-label data, micro-F1 is equal to accuracy, which is why both are `0.900` here. For the usual binary F1 of the positive class, call `f1_score()` with `average='binary'`:
+
+    ```python
+    from infer_ci import f1_score
+
+    f1, ci = f1_score(y_true, y_pred, average='binary')
+    print(f"F1 (binary): {f1:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
+    ```
+
+    ```
+    F1 (binary): 0.909 [0.732, 1.000]
+    ```
 
 ### 2. Comparing CI Methods
 
