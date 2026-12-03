@@ -8,8 +8,10 @@ title: Installation
 
 ## Requirements
 
-- **Python 3.10 or newer** (`requires-python = ">=3.10,<4.0"`)
+- **Python 3.10, 3.11, 3.12 or 3.13**
 - **pip** (comes with Python)
+
+Python 3.14 is not supported yet: `pip install infer-ci` fails there while building SciPy, because infer-ci 0.2.1 pins `scipy==1.15.3`, which has no pre-built package for Python 3.14.
 
 Check your Python version:
 
@@ -17,7 +19,7 @@ Check your Python version:
 python --version
 ```
 
-[NOTE] On some systems (for example macOS), the command is `python3` instead of `python`. Use whichever prints a version of 3.10 or newer, and use the same command in the steps below.
+[NOTE] On some systems (for example macOS), the command is `python3` instead of `python`. Use whichever prints a version from 3.10 to 3.13, and use the same command in the steps below.
 
 [NOTE] On recent macOS versions, use Python 3.11 or newer. The newest SciPy for Python 3.10 (1.15.3) fails to import there with an `ImportError` from `scipy.sparse.linalg`, so `import infer_ci` fails too.
 
