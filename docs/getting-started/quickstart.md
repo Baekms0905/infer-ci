@@ -226,17 +226,19 @@ y_pred = np.array([0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1])
 methods = ['wilson', 'normal', 'bootstrap_bca']
 
 for method in methods:
-    acc, ci = accuracy_score(y_true, y_pred, method=method, n_resamples=2000)
+    acc, ci = accuracy_score(y_true, y_pred, method=method, n_resamples=2000, random_state=42)
     width = ci[1] - ci[0]
     print(f"{method:15s}: [{ci[0]:.3f}, {ci[1]:.3f}] (width: {width:.3f})")
 ```
 
 **Output:**
 ```
-wilson         : [0.519, 0.938] (width: 0.419)
-normal         : [0.596, 1.004] (width: 0.408)
-bootstrap_bca  : [0.533, 0.933] (width: 0.400)
+wilson         : [0.621, 0.963] (width: 0.341)
+normal         : [0.695, 1.000] (width: 0.305)
+bootstrap_bca  : [0.600, 1.000] (width: 0.400)
 ```
+
+The same data gives a different interval with each method. With only 15 samples, the intervals are wide (about 0.3 to 0.4). `n_resamples` and `random_state` are used only by `bootstrap_bca`; the analytical methods ignore them.
 
 ### 3. Multi-Class Classification
 
