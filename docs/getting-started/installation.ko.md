@@ -9,8 +9,10 @@ title: 설치
 
 ## 요구 사항
 
-- **Python 3.10 이상** (`requires-python = ">=3.10,<4.0"`)
+- **Python 3.10, 3.11, 3.12 또는 3.13**
 - **pip** (Python에 함께 설치됨)
+
+Python 3.14는 아직 지원하지 않습니다. infer-ci 0.2.1은 `scipy==1.15.3`으로 고정되어 있는데, 이 버전에는 Python 3.14용으로 미리 빌드된 패키지가 없어서 `pip install infer-ci`가 SciPy를 빌드하는 중에 실패합니다.
 
 Python 버전을 확인합니다.
 
@@ -18,7 +20,7 @@ Python 버전을 확인합니다.
 python --version
 ```
 
-[NOTE] macOS 등 일부 환경에서는 `python` 대신 `python3` 명령을 사용합니다. 3.10 이상의 버전이 출력되는 명령을 사용하고, 아래 단계에서도 같은 명령을 사용하세요.
+[NOTE] macOS 등 일부 환경에서는 `python` 대신 `python3` 명령을 사용합니다. 3.10부터 3.13 사이의 버전이 출력되는 명령을 사용하고, 아래 단계에서도 같은 명령을 사용하세요.
 
 [NOTE] 최신 macOS에서는 Python 3.11 이상을 사용하세요. Python 3.10에서 쓸 수 있는 최신 SciPy(1.15.3)는 이 환경에서 `scipy.sparse.linalg`의 `ImportError`로 불러오지 못하므로, `import infer_ci`도 실패합니다.
 
