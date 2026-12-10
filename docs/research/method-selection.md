@@ -81,11 +81,191 @@ small samples and values near 0 or 1 [1]; it is kept for comparison only.
 
 ## Worked examples
 
+Each example below runs as written on the current `dev` branch. The outputs are
+checked by `tests/test_method_selection_examples.py`, so a code change that alters
+them makes that test fail.
+
 ### Small samples
+
+A model finds 9 of 10 positives. Recall is 0.90, but with only 10 positives the
+interval must be wide.
+
+```python
+from infer_ci import tpr_score
+
+y_true = [1] * 10
+y_pred = [1] * 9 + [0]
+
+for method in ["wilson", "beta", "normal"]:
+    value, (lower, upper) = tpr_score(y_true, y_pred, method=method)
+    print(f"{method:7s} recall={value:.2f}  95% CI=[{lower:.3f}, {upper:.3f}]")
+```
+
+```text
+wilson  recall=0.90  95% CI=[0.596, 0.982]
+beta    recall=0.90  95% CI=[0.555, 0.997]
+normal  recall=0.90  95% CI=[0.714, 1.000]
+```
+
+- **Wilson** (the default) gives a wide, asymmetric interval: the data are
+  compatible with a recall as low as about 0.6.
+- **Clopper-Pearson** (`beta`) is wider still, because it guarantees at least 95%
+  coverage.
+- **Normal** (Wald) is too narrow at the bottom and runs past 1, so it is cut at
+  1.000. Do not use it for small samples.
+
+Test: `test_small_sample_recall` in `tests/test_method_selection_examples.py`.
+Related: `tests/test_ci_bounds.py` checks that intervals stay inside [0, 1] for
+small counts (`test_small_event_window_regression`, `test_clip_near_one`).
 
 ### Class imbalance
 
+1,000 rows with only 20 positives. The model finds 15 of them and raises 10 false
+alarms.
+
+```python
+import numpy as np
+from infer_ci import accuracy_score, tpr_score
+
+y_true = np.r_[np.ones(20, int), np.zeros(980, int)]
+y_pred = np.r_[np.ones(15, int), np.zeros(5, int),     # 15 found, 5 missed
+               np.ones(10, int), np.zeros(970, int)]   # 10 false alarms
+
+acc, (lower, upper) = accuracy_score(y_true, y_pred)
+print(f"accuracy {acc:.3f}  95% CI=[{lower:.3f}, {upper:.3f}]")
+rec, (lower, upper) = tpr_score(y_true, y_pred)
+print(f"recall   {rec:.3f}  95% CI=[{lower:.3f}, {upper:.3f}]")
+```
+
+```text
+accuracy 0.985  95% CI=[0.975, 0.991]
+recall   0.750  95% CI=[0.531, 0.888]
+```
+
+Accuracy uses all 1,000 rows, so its interval is narrow, but it mostly measures
+the 980 negatives. Recall uses only the 20 positives, so its interval is much
+wider. With imbalanced data, report the metric for the rare class and its
+interval; a narrow accuracy interval does not mean the rare class is handled well.
+
+When the rare class is never predicted, precision is undefined. infer-ci reports
+this instead of returning 0:
+
+```python
+from infer_ci import binary_metric_ci
+
+never_positive = np.zeros(1000, int)
+result = binary_metric_ci(y_true, never_positive, "precision", seed=0)
+print(result.estimate, result.ci_lower, result.ci_upper, result.warnings)
+```
+
+```text
+None None None ['ZERO_DENOMINATOR', 'LOW_VALID_RESAMPLES']
+```
+
+Tests: `test_class_imbalance` and `test_never_positive_precision_is_undefined` in
+`tests/test_method_selection_examples.py`. Related:
+`test_rare_positives_give_low_valid_resamples_but_keep_estimates` in
+`tests/test_compare_models.py`.
+
 ### Repeated observations (`groups=`)
+
+Every method above assumes that the rows are **independent**. This fails when one
+person, patient or camera gives several rows: rows from the same person tend to be
+right or wrong together. Treating them as independent makes the interval too
+narrow.
+
+The fix is to resample whole persons (a cluster bootstrap). Pass one group ID per
+row with `groups=`.
+
+**Comparing two models.** 40 persons with 10 images each. Model B is worse than
+model A, by a different amount for each person.
+
+```python
+import numpy as np
+from infer_ci import compare_models
+
+rng = np.random.default_rng(67)
+persons = np.repeat(np.arange(40), 10)          # 40 persons, 10 images each
+y_true = rng.integers(0, 2, 400)
+gap = rng.normal(0.10, 0.20, 40)[persons]       # how much worse B is, per person
+p_a = np.full(400, 0.85)
+p_b = np.clip(p_a - gap, 0, 1)
+u = rng.random(400)
+pred_a = np.where(u < p_a, y_true, 1 - y_true)
+pred_b = np.where(u < p_b, y_true, 1 - y_true)
+
+for groups in (None, persons):
+    d = compare_models(y_true, pred_a, pred_b, metric="accuracy",
+                       seed=0, groups=groups).diff
+    label = "persons" if groups is not None else "None"
+    print(f"groups={label:7s}  B - A = {d.estimate:+.3f}  "
+          f"95% CI=[{d.ci_lower:+.3f}, {d.ci_upper:+.3f}]")
+```
+
+```text
+groups=None     B - A = -0.093  95% CI=[-0.130, -0.055]
+groups=persons  B - A = -0.093  95% CI=[-0.157, -0.030]
+```
+
+The estimate is the same; only the interval changes. Resampling persons gives an
+interval about 1.7 times wider, because the 400 images carry less information than
+400 independent rows would.
+
+**Face verification (FMR).** `verification_rate_ci` always resamples persons. 20
+persons with 3 images each give 1,710 impostor pairs, but every person appears in
+many of them.
+
+```python
+import numpy as np
+import pandas as pd
+from statsmodels.stats.proportion import proportion_confint
+from infer_ci import verification_rate_ci
+
+rng = np.random.default_rng(67)
+n_persons, images = 20, 3
+person_effect = rng.normal(0, 0.5, n_persons)
+rows = []
+for a in range(n_persons):
+    for b in range(a, n_persons):
+        for i in range(images):
+            for j in range(images):
+                if a == b and i >= j:
+                    continue
+                if a == b:
+                    score = 3 + rng.normal()                       # genuine pair
+                else:
+                    score = person_effect[a] + person_effect[b] + rng.normal()
+                rows.append((a, b, score, a == b))
+pairs = pd.DataFrame(rows, columns=["person_a_key", "person_b_key", "score", "same_person"])
+
+r = verification_rate_ci(pairs, threshold=2.0, rate="FMR", seed=0)
+info = r.to_dict()
+print(f"FMR {r.estimate:.4f}  person-level 95% CI=[{r.ci_lower:.4f}, {r.ci_upper:.4f}]")
+lower, upper = proportion_confint(info["n_errors"], info["n_pairs"], method="wilson")
+print(f"pairs treated as independent (Wilson): [{lower:.4f}, {upper:.4f}]")
+```
+
+```text
+FMR 0.0550  person-level 95% CI=[0.0182, 0.1080]
+pairs treated as independent (Wilson): [0.0451, 0.0668]
+```
+
+The pair-level Wilson interval is about four times narrower and too optimistic: it
+counts 1,710 pairs as 1,710 independent trials, although they come from only 20
+persons.
+
+For a single binary metric with repeated observations, use
+`binary_metric_ci(..., groups=...)` or `bootstrap_binary_metrics(..., groups=...)`.
+
+Tests: `test_compare_models_groups_widen_interval` and
+`test_verification_person_level_is_wider` in
+`tests/test_method_selection_examples.py`. Related:
+`test_groups_resample_whole_groups_and_stay_reproducible` in
+`tests/test_compare_models.py`,
+`test_person_level_interval_is_wider_than_pair_level` in
+`tests/test_verification.py` and
+`test_grouped_binary_interval_reflects_repeated_observations` in
+`tests/test_grouped_binary_ci.py`.
 
 ## Limitations
 
