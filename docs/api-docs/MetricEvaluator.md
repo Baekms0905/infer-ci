@@ -335,4 +335,4 @@ except ValueError as e:
 - [Classification Metrics](classification/accuracy_score.md)
 - [Regression Metrics](regression/mae.md)
 - [Detection Metrics](detection/map.md)
-- [CI Methods Guide](utilities/ci_methods.md)
+- [CI Methods Guide](../research/method-selection.md)
