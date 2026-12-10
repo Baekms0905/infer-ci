@@ -55,6 +55,30 @@ All bootstrap functions use `n_resamples=9999` by default.
 
 ## When to use each method
 
+| Method | What it is | Use it when | Avoid it when |
+|---|---|---|---|
+| **Wilson** (`wilson`) | Closed-form interval for one proportion (successes / trials) | The metric is a single proportion: accuracy, precision, recall, specificity, NPV, FPR, Jaccard. Good default, also for small samples and values near 0 or 1 [1] | The rows are not independent (see [repeated observations](#repeated-observations-groups)) |
+| **Clopper-Pearson** (`beta`) | "Exact" interval from the binomial distribution | You need the coverage to be **at least** the nominal level, for example for a safety claim | You want the shortest interval: it is conservative and usually wider than Wilson [1] |
+| **Takahashi** (`takahashi`) | Delta-method interval for F1, precision and recall with micro or macro averaging over several classes [2] | Multi-class F1/precision/recall and a fast, closed-form interval is enough | Very small samples or rare classes: a delta-method interval is symmetric and can be poor there; prefer bootstrap |
+| **DeLong** (`delong`) | Closed-form variance of the ROC AUC [3] | ROC AUC with independent rows; fast even for large data | Repeated observations, or AUC very close to 1 with few positives |
+| **Bootstrap** (`bootstrap_bca`, `bootstrap_percentile`, `bootstrap_basic`) | Resamples the data many times and reads the interval off the resampled values [4] | Metrics with no closed form (regression, detection, F1 differences between models); grouped data with `groups=` | Very small samples: the resamples can only reuse the few rows you have, and many resamples may leave the metric undefined |
+| **Jackknife** (`jackknife`, regression only) | Leave-one-out estimate of the standard error | A quick check of a regression metric | As the main interval for non-smooth metrics such as the median absolute error |
+
+The proportion methods (`normal`, `agresti_coull`, `jeffreys`, `binom_test`) are
+also available. `normal` is the Wald interval, which is known to cover badly for
+small samples and values near 0 or 1 [1]; it is kept for comparison only.
+
+**Rule of thumb**
+
+1. Is the metric a single proportion, and are the rows independent? → Wilson
+   (Clopper-Pearson if you need a guaranteed minimum coverage).
+2. Is it ROC AUC with independent rows? → DeLong.
+3. Is it multi-class F1, precision or recall? → Takahashi, or bootstrap for small
+   samples.
+4. Do several rows come from the same person, patient or camera? → a function with
+   `groups=` (see [repeated observations](#repeated-observations-groups)).
+5. Anything else (regression, detection, model comparison) → bootstrap.
+
 ## Worked examples
 
 ### Small samples
@@ -66,3 +90,16 @@ All bootstrap functions use `n_resamples=9999` by default.
 ## Limitations
 
 ## Warning codes
+
+## References
+
+1. L. D. Brown, T. T. Cai and A. DasGupta (2001). Interval estimation for a
+   binomial proportion. *Statistical Science* 16(2), 101–133.
+2. K. Takahashi, K. Yamamoto, A. Kuchiba and T. Koyama (2022). Confidence interval
+   for micro-averaged F1 and macro-averaged F1 scores. *Applied Intelligence* 52,
+   4961–4972.
+3. E. R. DeLong, D. M. DeLong and D. L. Clarke-Pearson (1988). Comparing the areas
+   under two or more correlated receiver operating characteristic curves: a
+   nonparametric approach. *Biometrics* 44(3), 837–845.
+4. B. Efron and R. J. Tibshirani (1993). *An Introduction to the Bootstrap*.
+   Chapman & Hall.
