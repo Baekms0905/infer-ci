@@ -13,7 +13,7 @@ The `MetricEvaluator` class provides a unified interface for computing all metri
 
 ## Overview
 
-`MetricEvaluator` is the recommended way to compute metrics in infer-ci. It provides a consistent interface across all metric types (classification, regression, detection) and handles method selection automatically.
+`MetricEvaluator` is the recommended way to compute metrics in infer-ci. It provides a consistent interface across all metric types (classification, regression, detection). It does not choose the CI method from your data: `evaluate()` uses `method='bootstrap_bca'` unless you pass another `method`. See [Method Selection](../research/method-selection.md) for the defaults and when to use each method.
 
 ## Basic Usage
 
