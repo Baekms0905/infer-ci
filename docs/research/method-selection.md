@@ -33,7 +33,7 @@ uses one default for every metric; the metric functions each have their own.
 | ROC AUC | `roc_auc_score` | `delong` | bootstrap |
 | All regression metrics | `mae`, `rmse`, `r2_score`, … | `bootstrap_bca` | `bootstrap_percentile`, `bootstrap_basic`, `jackknife` |
 | Detection (mAP, mAP50, precision, recall) | `map`, `map50`, `precision`, `recall` | `bootstrap_percentile` | other bootstrap methods |
-| Binary metrics with `groups=` | `bootstrap_binary_metrics`, `binary_metric_ci` | percentile bootstrap (only) | — |
+| Binary metrics with `groups=` | `binary_metric_ci` | percentile bootstrap (only) | — |
 | Difference between two models | `compare_models` | paired percentile bootstrap (only) | — |
 | FMR / FNMR | `verification_rate_ci` | person-level percentile bootstrap (only) | — |
 
@@ -255,7 +255,9 @@ counts 1,710 pairs as 1,710 independent trials, although they come from only 20
 persons.
 
 For a single binary metric with repeated observations, use
-`binary_metric_ci(..., groups=...)` or `bootstrap_binary_metrics(..., groups=...)`.
+`binary_metric_ci(..., groups=...)`. To get several metrics from the same
+resamples, use `bootstrap_binary_metrics(..., groups=...)` from
+`infer_ci.bootstrap_engine`; it returns the intervals without warning codes.
 
 Tests: `test_compare_models_groups_widen_interval` and
 `test_verification_person_level_is_wider` in
@@ -269,7 +271,57 @@ Tests: `test_compare_models_groups_widen_interval` and
 
 ## Limitations
 
+- **No automatic choice.** infer-ci does not look at your sample size, class
+  balance or grouping to pick a method. You choose the method; this page and the
+  defaults table are the guide.
+- **Independent rows are assumed** by Wilson, Clopper-Pearson, Takahashi, DeLong
+  and the bootstrap without `groups=`. `MetricEvaluator.evaluate()` has no
+  `groups=` argument. For repeated observations use `compare_models`,
+  `binary_metric_ci` with `groups=`, or
+  `verification_rate_ci` for FMR and FNMR.
+- **Coverage has been checked only for a few settings.** In the
+  [coverage study](benchmarks.md#coverage-of-95-intervals-inf-86) (1,000 simulated
+  samples per condition), 95% bootstrap intervals for F1 covered the true value in
+  94.7% (n = 50) and 95.0% (n = 500) of samples. Person-level FMR intervals from
+  `verification_rate_ci` covered it in only **90.1% with 20 persons** and 92.7%
+  with 100 persons. With few persons, the interval was too low more often than too
+  high (86 vs 13 misses with 20 persons), so the upper bound of a small FMR study
+  should be read with care. Other metrics, methods and sample sizes have not been
+  checked yet. See the [Benchmarks](benchmarks.md#results) page for the full
+  results and limits of that study.
+- **Delta-method intervals are symmetric.** Takahashi, binary F1 and DeLong
+  intervals are symmetric around the estimate and are cut at 0 and 1. A bound of
+  exactly 0 or 1 usually means the approximation is poor for these data; use a
+  bootstrap or a proportion method instead.
+- **Bootstrap with very small samples.** Many resamples can leave the metric
+  undefined (for example a resample with no positives). Then the grouped
+  functions return no interval with `LOW_VALID_RESAMPLES`. `bootstrap_bca` also
+  runs a jackknife over all rows, which is slow for large data.
+- **Older functions do not return warning codes.** The tuple-returning functions
+  (`ppv_score`, `npv_score`, `f1_score`, …) do not use the warning codes below.
+  For a zero denominator, `ppv_score` and `tpr_score` raise a `ValueError`, while
+  `npv_score`, `fpr_score` and `tnr_score` still return 0.0 with a `NaN` interval
+  and a `FutureWarning`; in a later release they will return `None` with
+  `ZERO_DENOMINATOR`.
+
 ## Warning codes
+
+The newer functions (`binary_metric_ci`, `compare_models`,
+`verification_rate_ci`) return a result with a `warnings` list
+and also emit an `InferCIWarning`. A code means the number needs care when you read
+it.
+
+| Code | Short meaning |
+|---|---|
+| `ZERO_DENOMINATOR` | The metric is undefined on these data (denominator 0); reported as `None`, not 0 |
+| `LOW_VALID_RESAMPLES` | Too few resamples gave a defined value; no interval is reported |
+| `ZERO_ERRORS` | No errors observed; the [0, 0] interval does not mean errors are impossible |
+| `ALL_ERRORS` | Every trial was an error; usually a wrong threshold or wrong labels |
+| `SINGLE_PERSON` | Only one person or group; a person-level interval cannot be computed |
+| `SINGLE_CLASS` | Only one class in the true labels; check `pos_label` |
+
+What to do for each code is on the
+[Warning codes](../getting-started/error-codes.md) page.
 
 ## References
 
