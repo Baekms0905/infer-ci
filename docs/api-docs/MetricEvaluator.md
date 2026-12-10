@@ -129,12 +129,12 @@ Check which methods are available for each task:
 methods = evaluator.get_available_methods('classification')
 print(methods)
 # ['wilson', 'normal', 'agresti_coull', 'beta', 'jeffreys', 'binom_test',
-#  'bootstrap_bca', 'bootstrap_percentile', 'jackknife']
+#  'bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic']
 
 # Regression methods
 methods = evaluator.get_available_methods('regression')
 print(methods)
-# ['bootstrap_bca', 'bootstrap_percentile', 'jackknife']
+# ['bootstrap_bca', 'bootstrap_percentile', 'bootstrap_basic', 'jackknife']
 ```
 
 ## Advanced Usage
@@ -273,7 +273,7 @@ Labels such as `{1, 2}` also need `pos_label`, so that two labels are never trea
 - **metric** (*str*): Name of the metric to compute
 - **method** (*str, optional*): CI calculation method (default: 'bootstrap_bca')
 - **confidence_interval** (*float, optional*): Confidence level (default: 0.95)
-- **n_resamples** (*int, optional*): Bootstrap resamples (default: 2000)
+- **n_resamples** (*int, optional*): Bootstrap resamples (default: 9999)
 - **random_state** (*int, optional*): Random seed for reproducibility
 - **plot** (*bool, optional*): Generate visualization (default: False)
 - **pos_label** (*optional*): The positive class for binary classification metrics (precision, recall, specificity, npv, fpr, jaccard, f1, precision_takahashi, recall_takahashi). By default (`None`) the labels must be 0 and 1 and class 1 is positive. Pass it for other labels, for example `pos_label="yes"` or `pos_label=0`. Accuracy does not depend on it; auc, regression and detection raise a `ValueError`.
