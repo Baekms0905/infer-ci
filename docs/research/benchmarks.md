@@ -41,12 +41,18 @@ is about 0.7 percentage points.
 | FMR, 20 persons | **90.1%** | 0.9 | 0.077 | 0% | 0% | 13 / 86 |
 | FMR, 100 persons | **92.7%** | 0.8 | 0.036 | 0% | 0% | 15 / 58 |
 
-| Condition | Mean estimate | Median estimate | Skewness |
-|---|---|---|---|
-| F1, n = 50 | 0.7770 | 0.7857 | −0.71 |
-| F1, n = 500 | 0.7856 | 0.7873 | −0.20 |
-| FMR, 20 persons | 0.0497 | 0.0462 | 1.03 |
-| FMR, 100 persons | 0.0498 | 0.0494 | 0.30 |
+The distribution of the 1,000 estimates in each condition, next to the mean
+interval width:
+
+| Condition | Mean estimate | Median estimate | Skewness | 2.5–97.5% range of the estimates | Mean width |
+|---|---|---|---|---|---|
+| F1, n = 50 | 0.7770 | 0.7857 | −0.71 | 0.333 | 0.341 |
+| F1, n = 500 | 0.7856 | 0.7873 | −0.20 | 0.103 | 0.102 |
+| FMR, 20 persons | 0.0497 | 0.0462 | 1.03 | 0.083 | 0.077 |
+| FMR, 100 persons | 0.0498 | 0.0494 | 0.30 | 0.036 | 0.036 |
+
+All numbers in both tables are in `summary.csv`. The skewness is the sample
+skewness of the estimates (`pandas.Series.skew`).
 
 ### Interpretation
 
@@ -55,8 +61,12 @@ is about 0.7 percentage points.
   settings.
 - **FMR:** coverage is below the check band with 20 persons (90.1%) and at its
   lower edge with 100 persons (92.7%). The misses are mostly on one side: the
-  true FMR is above the interval in 86 of 99 misses with 20 persons. So with
-  few persons, the FMR interval tends to be **too narrow and too low**.
+  true FMR is above the interval in 86 of 99 misses with 20 persons. With 20
+  persons the mean width (0.077) is about 7% smaller than the spread of the
+  estimates (0.083); with 100 persons the two are almost equal (0.0359 and
+  0.0365). So with few persons the FMR interval is **slightly too narrow, and
+  placed too low**: the main problem is where the interval sits, not its
+  width.
 - The FMR estimate itself is unbiased (mean 0.0497 for a true 0.05), but with
   20 persons its distribution is right-skewed. A likely reason for the low
   coverage is that the person-level percentile bootstrap does not capture this
@@ -79,8 +89,8 @@ python benchmarks/coverage_simulation.py --runs 1000 --n-resamples 1999 --out co
 ```
 
 The script is seeded (base seed 86), so the same arguments give the same
-results. It writes `runs.csv` (one row per run), `summary.csv` and `info.json`
-(versions, seeds and run time). `tests/test_coverage_simulation.py` checks that
+results. It writes `runs.csv` (one row per run), `summary.csv` (every number in
+the two result tables) and `info.json` (versions, seeds and run time). `tests/test_coverage_simulation.py` checks that
 the data generators give the pre-registered true values.
 
 Environment of the results above: infer-ci 0.3.0rc1 (`dev` at `cb379d0`),
