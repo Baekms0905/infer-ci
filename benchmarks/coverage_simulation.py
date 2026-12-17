@@ -134,6 +134,8 @@ def summarize(runs: pd.DataFrame) -> pd.DataFrame:
         r = runs[runs["condition"] == condition.name]
         n = len(r)
         coverage = r["covered"].mean()
+        estimates = r["estimate"].dropna()
+        low, high = estimates.quantile([0.025, 0.975])
         rows.append({
             "condition": condition.name,
             "true value": round(condition.true_value, 4),
@@ -145,6 +147,11 @@ def summarize(runs: pd.DataFrame) -> pd.DataFrame:
             "warning share": (r["warnings"] != "").mean(),
             "true below interval": int(r["true_below"].sum()),
             "true above interval": int(r["true_above"].sum()),
+            # The spread of the estimates themselves, to compare with the mean width.
+            "mean estimate": estimates.mean(),
+            "median estimate": estimates.median(),
+            "estimate skewness": estimates.skew(),
+            "estimate 2.5-97.5% range": high - low,
         })
     return pd.DataFrame(rows)
 

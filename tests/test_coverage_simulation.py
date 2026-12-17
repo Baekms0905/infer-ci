@@ -48,3 +48,21 @@ def test_run_once_is_reproducible():
         second = sim.run_once(condition, run=3, cond_index=index, n_resamples=199)
         assert first == second
         assert first["covered"] in (True, False)
+
+
+def test_summary_has_the_estimate_distribution_columns():
+    # Every number on the Benchmarks page must come from summary.csv.
+    import pandas as pd
+    estimates = [0.1, 0.2, 0.3, 0.4, 1.0]
+    runs = pd.DataFrame([
+        {"condition": c.name, "run": i, "estimate": e, "covered": True, "null": False,
+         "true_below": False, "true_above": False, "width": 0.1, "warnings": ""}
+        for c in sim.CONDITIONS for i, e in enumerate(estimates)
+    ])
+    row = sim.summarize(runs).iloc[0]
+    series = pd.Series(estimates)
+    assert row["mean estimate"] == pytest.approx(series.mean())
+    assert row["median estimate"] == pytest.approx(0.3)
+    assert row["estimate skewness"] == pytest.approx(series.skew())
+    assert row["estimate 2.5-97.5% range"] == pytest.approx(
+        series.quantile(0.975) - series.quantile(0.025))
