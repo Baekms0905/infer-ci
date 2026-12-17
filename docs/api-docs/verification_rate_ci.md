@@ -53,6 +53,8 @@ This is the "subsets bootstrap" of Bolle, Ratha and Pankanti (2004). Pairs that 
 
 **Use at least about 30 persons.** With fewer, the percentile interval tends to be too narrow: a 95% interval may cover the true rate less often than 95% of the time.
 
+In a coverage study with about 20 persons, the 95% interval for FMR covered the true value about 90% of the time (see [Benchmarks](../research/benchmarks.md#results)). Report the number of persons with the interval, and read the interval as a minimum.
+
 ## Parameters
 
 | Parameter | Default | Meaning |
