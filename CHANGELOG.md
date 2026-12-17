@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `MetricEvaluator.evaluate()` accepts `method='takahashi'` for `f1`, `precision_takahashi` and `recall_takahashi`, and `method='delong'` for `auc`; before, both raised a `ValueError`, so the Takahashi example in `MetricEvaluator.md` failed. `metric='auc'` works again with the bootstrap methods, and `precision_takahashi` and `recall_takahashi` with three or more classes work with the bootstrap methods; both failed with an unexpected keyword argument (`plot` or `compute_ci`). A method a metric does not support raises a `ValueError` that lists the methods it does. `plot=True` for a metric that cannot plot gives a warning instead of an error or nothing (INF-65).
+- The Benchmarks page describes the FMR interval with 20 persons as slightly too narrow and placed too low, with the spread of the estimates next to the mean width, and `summary.csv` of `benchmarks/coverage_simulation.py` now has every number on the page (mean, median, skewness and 2.5-97.5% range of the estimates). The `verification_rate_ci` page mentions the FMR coverage result (INF-86).
 - The docs no longer claim that infer-ci selects the CI method automatically (`general_blog.md`, `blog.md`, `MetricEvaluator.md`); it uses a fixed default per function. `MetricEvaluator.md` now lists the methods `evaluate()` accepts and the `n_resamples` default of 9999 (K1).
 
 ## [0.3.0rc3] - 2026-12-14
